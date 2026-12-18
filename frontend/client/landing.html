@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ProjectHub — Store. Showcase. Succeed.</title>
+  
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-blue: #6B9BD1;
+      --dark-blue: #5A8DC4;
+      --light-blue: #f0f2ff;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+
+    .navbar {
+      background: white !important;
+      animation: fadeInDown 0.8s ease-out;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .navbar-brand {
+      color: var(--primary-blue) !important;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .nav-link {
+      color: #333 !important;
+      transition: all 0.3s ease;
+      margin: 0 8px;
+    }
+
+    .nav-link:hover {
+      color: var(--primary-blue) !important;
+    }
+
+    .btn-primary {
+      background: var(--primary-blue) !important;
+      border: none !important;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--dark-blue) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(107, 155, 209, 0.3);
+    }
+
+    .btn-outline-dark {
+      border: 2px solid var(--primary-blue) !important;
+      color: var(--primary-blue) !important;
+      transition: all 0.3s ease;
+    }
+
+    .btn-outline-dark:hover {
+      background: var(--primary-blue) !important;
+      color: white !important;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(107, 155, 209, 0.2);
+    }
+
+    .hero {
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+      padding: 80px 0 !important;
+    }
+
+    .hero-text {
+      animation: slideInLeft 0.8s ease-out 0.3s both;
+    }
+
+    .hero h1 {
+      color: #333;
+      font-weight: 800;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .hero .lead {
+      font-size: 18px;
+      color: #666;
+      margin-bottom: 25px;
+    }
+
+    .hero-image {
+      animation: slideInRight 0.8s ease-out 0.4s both;
+    }
+
+    .hero-image img {
+      animation: float 3s ease-in-out infinite;
+      border-radius: 16px;
+    }
+
+    #features {
+      padding: 100px 0 !important;
+      background: linear-gradient(135deg, #f0f2ff 0%, #f8f9fc 100%);
+    }
+
+    #features h2 {
+      color: #333;
+      font-weight: 800;
+      margin-bottom: 15px;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .feature-card {
+      background: white;
+      transition: all 0.3s ease;
+      animation: scaleIn 0.8s ease-out;
+      border: 1px solid rgba(107, 155, 209, 0.1);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(107, 155, 209, 0.2);
+      border-color: var(--primary-blue);
+    }
+
+    .feature-card .icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+      display: inline-block;
+    }
+
+    .feature-card h5 {
+      color: #333;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    #demo {
+      padding: 100px 0 !important;
+      background: white;
+    }
+
+    #demo h2 {
+      color: #333;
+      font-weight: 800;
+      animation: slideInLeft 0.8s ease-out;
+    }
+
+    .step {
+      background: white !important;
+      transition: all 0.3s ease;
+      border-left: 4px solid var(--primary-blue);
+      animation: slideInLeft 0.8s ease-out;
+    }
+
+    .step:hover {
+      transform: translateX(10px);
+      box-shadow: 0 8px 20px rgba(107, 155, 209, 0.15);
+    }
+
+    .preview {
+      background: linear-gradient(135deg, #f8f9fc 0%, #f0f2ff 100%) !important;
+      animation: slideInRight 0.8s ease-out;
+      border: 2px solid rgba(107, 155, 209, 0.1);
+    }
+
+    .project-card {
+      background: white;
+      color: var(--primary-blue);
+      font-weight: 600;
+      border: 2px solid var(--primary-blue);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .project-card:hover {
+      background: var(--primary-blue);
+      color: white;
+      transform: translateY(-4px);
+      box-shadow: 0 8px 15px rgba(107, 155, 209, 0.3);
+    }
+
+    #cta-contact {
+      padding: 100px 0 !important;
+      background: linear-gradient(135deg, #f0f2ff 0%, #f8f9fc 100%);
+    }
+
+    #cta-contact h3 {
+      color: #333;
+      font-weight: 800;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .card {
+      animation: scaleIn 0.8s ease-out;
+      border: 1px solid rgba(107, 155, 209, 0.1) !important;
+      border-radius: 12px !important;
+    }
+
+    .form-control {
+      border: 2px solid #e0e0e0 !important;
+      border-radius: 8px !important;
+      padding: 12px 15px !important;
+      font-size: 14px !important;
+      transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary-blue) !important;
+      box-shadow: 0 0 0 3px rgba(107, 155, 209, 0.1) !important;
+    }
+
+    .form-label {
+      color: #333 !important;
+      margin-bottom: 8px !important;
+    }
+
+    footer {
+      background: white;
+      color: #666;
+      border-top: 1px solid #e0e0e0;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        text-align: center;
+      }
+
+      .hero h1 {
+        font-size: 28px;
+      }
+
+      .feature-card {
+        animation: scaleIn 0.8s ease-out;
+      }
+
+      .d-lg-flex {
+        flex-direction: column !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center" href="#">
+        <div class="logo me-2"></div> ProjectHub
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+
+          <li class="nav-item"><a class="nav-link" href="landing.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+          <li class="nav-item"><a class="nav-link" href="#demo">Demo</a></li>
+          <li class="nav-item"><a class="nav-link" href="#cta-contact">Contact Us</a></li>
+          <li class="nav-item">
+            <a href="login.html" class="btn btn-primary ms-lg-3 px-3 py-2 rounded-3">Login / Sign up</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="py-5 text-center text-lg-start hero">
+    <div class="container d-lg-flex align-items-center justify-content-between">
+      <div class="hero-text me-lg-4">
+        <h1 class="display-5 fw-bold">Store. Showcase. Succeed.</h1>
+        <p class="lead text-muted">Your personal space to organize, view, and share all your projects in one place.</p>
+        <div class="d-flex flex-wrap gap-3 mt-3">
+          <a href="signup.html" class="btn btn-primary px-4 py-2 rounded-3">Get Started — Free</a>
+          <a href="#demo" class="btn btn-outline-dark px-4 py-2 rounded-3">Explore Dashboard</a>
+        </div>
+      </div>
+      <div class="hero-image mt-4 mt-lg-0">
+        <img src="./assets/img/projects/file.png" 
+             class="img-fluid rounded-4 shadow-sm" alt="Dashboard preview">
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="py-5 bg-light">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h2 class="fw-bold">Why ProjectHub?</h2>
+        <p class="text-muted">Everything you need to manage your projects beautifully.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card h-100 p-4 rounded-4 shadow-sm">
+            <div class="icon">🗂️</div>
+            <h5>Smart Storage</h5>
+            <p class="text-muted small">Upload project details, images, and tags — neatly organized.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card h-100 p-4 rounded-4 shadow-sm">
+            <div class="icon">👀</div>
+            <h5>Visual Dashboard</h5>
+            <p class="text-muted small">View your work as cards or galleries for clarity and speed.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card h-100 p-4 rounded-4 shadow-sm">
+            <div class="icon">🔗</div>
+            <h5>Shareable Pages</h5>
+            <p class="text-muted small">Turn any project into a public portfolio with one click.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="feature-card h-100 p-4 rounded-4 shadow-sm">
+            <div class="icon">☁️</div>
+            <h5>Cloud Synced</h5>
+            <p class="text-muted small">Access projects anywhere, anytime — securely stored.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section id="demo" class="py-5">
+    <div class="container d-lg-flex align-items-center justify-content-between">
+      <div class="demo-text me-lg-4">
+        <h2 class="fw-bold mb-3">Live Demo</h2>
+        <p class="text-muted">See how the dashboard lets you add, view, and share projects in seconds.</p>
+
+        <ul class="list-unstyled mt-4">
+          <li class="step mb-3 p-3 bg-white rounded-4 shadow-sm"><strong>➕ Create Account</strong> — Sign up in seconds.</li>
+          <li class="step mb-3 p-3 bg-white rounded-4 shadow-sm"><strong>🗂️ Add Projects</strong> — Upload links and images.</li>
+          <li class="step p-3 bg-white rounded-4 shadow-sm"><strong>🔁 View & Share</strong> — Manage and publish effortlessly.</li>
+        </ul>
+      </div>
+
+      <div class="preview bg-white rounded-4 shadow-sm p-4 mt-4 mt-lg-0">
+        <h6 class="fw-bold">Your Projects</h6>
+        <div class="row g-2 mt-2">
+          <div class="col-6"><div class="project-card p-3 rounded-3">Portfolio Redesign</div></div>
+          <div class="col-6"><div class="project-card p-3 rounded-3">AI Chatbot UI</div></div>
+          <div class="col-6"><div class="project-card p-3 rounded-3">Mobile App</div></div>
+          <div class="col-6"><div class="project-card p-3 rounded-3">Marketing Website</div></div>
+        </div>
+        <a href="login.html" class="btn btn-primary w-100 mt-3 rounded-3">Sign In to Start</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA + Contact Us Section -->
+<section id="cta-contact" class="py-5 bg-light">
+    <div class="container">
+      <div class="row align-items-center gy-5">
+  
+        <!-- CTA Section -->
+        <div class="col-lg-6 text-center text-lg-start">
+          <h3 class="fw-bold mb-3">All your projects. One dashboard.</h3>
+          <p class="text-muted mb-4">
+            Upload, view, and share your work effortlessly.
+          </p>
+          <a href="signup.html" class="btn btn-primary px-4 py-2 rounded-3 shadow-sm">
+            Create My Project Vault — Free
+          </a>
+        </div>
+  
+        <!-- Contact Us Section -->
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm p-4 h-100">
+            <div class="card-body">
+              <h5 class="fw-semibold text-center mb-4">Contact Us</h5>
+              <form id="contactForm" class="needs-validation" novalidate>
+                <div class="mb-3">
+                  <label for="contact-name" class="form-label fw-medium">Name</label>
+                  <input type="text" id="contact-name" class="form-control" placeholder="Enter your name" required>
+                  <div class="invalid-feedback">Please enter your name.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="contact-email" class="form-label fw-medium">Email</label>
+                  <input type="email" id="contact-email" class="form-control" placeholder="Enter your email" required>
+                  <div class="invalid-feedback">Please enter a valid email address.</div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                  Send Message
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+  
+      </div>
+    </div>
+  </section>
+  
+
+
+  
+  <!-- FOOTER -->
+  <footer class="py-4 border-top text-center text-muted">
+    <div class="container">
+      <small>© 2025 ProjectHub — Built with care</small>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

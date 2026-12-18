@@ -1,0 +1,14 @@
+{
+  "name": "project-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Project Hub - frontend (client, admin) + Express server",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix frontend install",
+    "start": "npm --prefix server start",
+    "dev": "npm --prefix server run dev",
+    "build:css": "npm --prefix frontend run build",
+    "seed:admin": "npm --prefix server run seed:admin"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Project Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #6B9BD1 0%, #5A8DC4 100%);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 200px;
+            padding: 30px 0;
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-title {
+            padding: 0 20px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: white;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+            padding-left: 16px;
+            color: white;
+        }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            color: #6B9BD1;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: calc(100% - 40px);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-content {
+            margin-left: 200px;
+            padding: 40px;
+            max-width: 900px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        .refresh-btn {
+            background: white;
+            color: #6B9BD1;
+            border: 2px solid #6B9BD1;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .refresh-btn:hover {
+            background: #6B9BD1;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(107, 155, 209, 0.35);
+        }
+
+        .refresh-btn.spinning i {
+            animation: spin 0.7s linear;
+        }
+
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .notification-card {
+            background: white;
+            border-radius: 14px;
+            padding: 22px 26px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #6B9BD1;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.45s ease both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notification-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, rgba(107, 155, 209, 0.06), transparent 60%);
+            pointer-events: none;
+        }
+
+        .notification-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
+            border-left-color: #5A8DC4;
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .notification-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6B9BD1 0%, #5A8DC4 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .notification-title-group {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .notification-time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .notification-desc {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            padding-left: 56px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6B9BD1;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #6B9BD1;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 70px 20px;
+            color: #999;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .empty-state i {
+            font-size: 52px;
+            margin-bottom: 18px;
+            opacity: 0.4;
+            color: #6B9BD1;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #198754;
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .toast.error {
+            background: #dc3545;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .notification-desc {
+                padding-left: 0;
+                margin-top: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Project Hub</div>
+        <a href="/userhome" class="nav-item">
+            <i class="fas fa-home"></i> Home
+        </a>
+        <a href="/projects" class="nav-item">
+            <i class="fas fa-folder"></i> Projects
+        </a>
+        <a href="/achievements" class="nav-item">
+            <i class="fas fa-trophy"></i> Achievements
+        </a>
+        <a href="/notifications" class="nav-item active">
+            <i class="fas fa-bell"></i> Notifications
+        </a>
+        <a href="/profile" class="nav-item">
+            <i class="fas fa-user"></i> Profile
+        </a>
+        <a href="/about" class="nav-item">
+            <i class="fas fa-circle-info"></i> About
+        </a>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-bell" style="color: #6B9BD1;"></i> Notifications</h1>
+                <p>Announcements and updates from the Project Hub team</p>
+            </div>
+            <button class="refresh-btn" id="refreshBtn" onclick="loadAnnouncements(true)">
+                <i class="fas fa-rotate"></i> Refresh
+            </button>
+        </div>
+
+        <div id="notificationsContainer">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading notifications...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/escape-html.js"></script>
+    <script>
+        async function loadAnnouncements(isManualRefresh = false) {
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (isManualRefresh) refreshBtn.classList.add('spinning');
+
+            try {
+                const response = await fetch('/api/announcements');
+                const data = await response.json();
+
+                if (data.success) {
+                    displayAnnouncements(data.announcements);
+                } else {
+                    showToast('Failed to load notifications', true);
+                }
+            } catch (error) {
+                console.error('Error loading announcements:', error);
+                showToast('Error loading notifications', true);
+            } finally {
+                if (isManualRefresh) setTimeout(() => refreshBtn.classList.remove('spinning'), 700);
+            }
+        }
+
+        function displayAnnouncements(announcements) {
+            const container = document.getElementById('notificationsContainer');
+
+            if (!announcements || announcements.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-bell-slash"></i>
+                        <p>No notifications yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="notification-list">
+                    ${announcements.map((a, index) => `
+                        <div class="notification-card" style="animation-delay: ${Math.min(index * 60, 400)}ms">
+                            <div class="notification-header">
+                                <div class="notification-icon"><i class="fas fa-bullhorn"></i></div>
+                                <div class="notification-title-group">
+                                    <div class="notification-title">${escapeHtml(a.title)}</div>
+                                    <div class="notification-time"><i class="fas fa-clock"></i> ${timeAgo(a.created_at)}</div>
+                                </div>
+                            </div>
+                            <div class="notification-desc">${escapeHtml(a.description)}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = `toast ${isError ? 'error' : ''}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        loadAnnouncements();
+        setInterval(loadAnnouncements, 15000);
+    </script>
+</body>
+</html>

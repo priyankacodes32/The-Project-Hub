@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Hub Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #6B9BD1 0%, #5A8DC4 100%);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 200px;
+            padding: 30px 0;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            padding: 0 20px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+            padding-left: 16px;
+        }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            color: #6B9BD1;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-content {
+            margin-left: 200px;
+            padding: 40px;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .welcome-content h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-content p {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .profile-card {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .profile-pic {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #6B9BD1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            flex-shrink: 0;
+        }
+
+        .profile-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .profile-info p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card h4 {
+            color: #333;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .section-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .add-btn {
+            background: #6B9BD1;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .projects-section,
+        .achievements-section {
+            margin-bottom: 50px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 380px;
+        }
+
+        .project-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 180px;
+            background: #f0f0f0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .card-category {
+            display: inline-block;
+            background: #6B9BD1;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-description {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            width: fit-content;
+        }
+
+        .status-completed {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-progress {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-view {
+            flex: 1;
+            padding: 8px 12px;
+            background: #6B9BD1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .btn-view:hover {
+            background: #5568d3;
+        }
+
+        .btn-delete {
+            padding: 8px 12px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .btn-delete:hover {
+            background: #ff5252;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .empty-message p {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 1200px) {
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                z-index: 1000;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .welcome-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #4caf50;
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .notification.error {
+            background: #ff6b6b;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6B9BD1;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #6B9BD1;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Project Hub</div>
+        <div class="nav-item active" onclick="navigateTo('dashboard')">
+            <i class="fas fa-home"></i> Home
+        </div>
+        <div class="nav-item" onclick="navigateTo('projects')">
+            <i class="fas fa-folder"></i> Projects
+        </div>
+        <div class="nav-item" onclick="navigateTo('achievements')">
+            <i class="fas fa-trophy"></i> Achievements
+        </div>
+        <div class="nav-item" onclick="navigateTo('profile')">
+            <i class="fas fa-user"></i> Profile
+        </div>
+        <div class="nav-item" onclick="navigateTo('about')">
+            <i class="fas fa-circle-info"></i> About
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="welcome-section">
+            <div class="welcome-content">
+                <h1>Welcome Back, Priyanka</h1>
+                <p>Here's a quick glance at your projects and progress.</p>
+            </div>
+            <div>
+                <div class="profile-card">
+                    <div class="profile-pic"><i class="fas fa-user-tie"></i></div>
+                    <div class="profile-info">
+                        <h3>Priyanka Khadkathoki</h3>
+                        <p>I'm a passionate innovator who loves transforming ideas into impactful projects that inspire progress. As a natural communicator and storyteller, I bring energy and clarity to everything I do.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h4 id="totalProjects">0</h4>
+                <p>Total Projects</p>
+            </div>
+            <div class="stat-card">
+                <h4 id="onProgress">0</h4>
+                <p>On Progress</p>
+            </div>
+            <div class="stat-card">
+                <h4 id="completed">0</h4>
+                <p>Completed</p>
+            </div>
+        </div>
+
+        <div class="projects-section" style="margin-top: 40px;">
+            <div class="section-header">
+                <h2>Projects</h2>
+                <div style="display: flex; gap: 10px;">
+                    <button class="add-btn" onclick="goToGallery()">Add +</button>
+                    <button class="add-btn" onclick="window.location.href='/projects'" style="background: #5A8DC4;">View All</button>
+                </div>
+            </div>
+            <div id="projectsContainer">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading projects...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/escape-html.js"></script>
+    <script>
+        let allProjects = [];
+
+        async function loadProjects() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.username) {
+                    showNotification('User not logged in', true);
+                    return;
+                }
+                
+                const response = await fetch(`/api/projects?username=${encodeURIComponent(currentUser.username)}`);
+                const data = await response.json();
+
+                if (data.success && data.projects) {
+                    allProjects = data.projects;
+                    displayProjects(allProjects);
+                    updateStats();
+                } else {
+                    showEmptyMessage();
+                }
+            } catch (error) {
+                console.error('Error loading projects:', error);
+                showNotification('Error loading projects', true);
+            }
+        }
+
+        function displayProjects(projects) {
+            const container = document.getElementById('projectsContainer');
+
+            if (!projects || projects.length === 0) {
+                showEmptyMessage();
+                return;
+            }
+
+            const displayProjects = projects.slice(0, 4);
+
+            container.innerHTML = `
+                <div class="cards-grid">
+                    ${displayProjects.map(project => `
+                        <div class="project-card">
+                            <div class="card-image">
+                                <img src="${project.cover_image}" alt="${escapeHtml(project.project_title)}">
+                            </div>
+                            <div class="card-body">
+                                <div class="card-category">${escapeHtml(project.category)}</div>
+                                <h3 class="card-title">${escapeHtml(project.project_title)}</h3>
+                                <p class="card-description">${escapeHtml(project.project_description)}</p>
+                                <div class="card-status ${project.status === 'Completed' ? 'status-completed' : 'status-progress'}">
+                                    ${escapeHtml(project.status)}
+                                </div>
+                                <div class="card-footer">
+                                    <button class="btn-view" onclick="viewProject(${project.id})">View</button>
+                                    <button class="btn-delete" onclick="deleteProject(${project.id})">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showEmptyMessage() {
+            const container = document.getElementById('projectsContainer');
+            container.innerHTML = `
+                <div class="empty-message">
+                    <p><i class="fas fa-folder"></i> No projects yet</p>
+                    <p style="font-size: 14px; color: #999;">Create your first project to get started!</p>
+                    <button class="add-btn" onclick="goToGallery()" style="margin-top: 15px;">Create Project</button>
+                </div>
+            `;
+        }
+
+        function updateStats() {
+            const totalProjects = allProjects.length;
+            const onProgress = allProjects.filter(p => p.status === 'On progress').length;
+            const completedCount = allProjects.filter(p => p.status === 'Completed').length;
+
+            document.getElementById('totalProjects').textContent = totalProjects;
+            document.getElementById('onProgress').textContent = onProgress;
+            document.getElementById('completed').textContent = completedCount;
+        }
+
+        function viewProject(projectId) {
+            window.location.href = '/view-project.html?id=' + projectId;
+        }
+
+        async function deleteProject(projectId) {
+            if (!confirm('Are you sure you want to delete this project?')) return;
+
+            try {
+                const loggedInUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!loggedInUser || !loggedInUser.username) {
+                    showNotification('User not logged in', true);
+                    return;
+                }
+
+                const response = await fetch(`/api/projects/${projectId}?username=${encodeURIComponent(loggedInUser.username)}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Project deleted successfully!');
+                    await loadProjects();
+                } else {
+                    showNotification(data.message || 'Failed to delete project', true);
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                showNotification('Error deleting project', true);
+            }
+        }
+
+        function goToGallery() {
+            window.location.href = '/gallery';
+        }
+
+        function navigateTo(page) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.nav-item').classList.add('active');
+
+            switch(page) {
+                case 'dashboard':
+                    loadProjects();
+                    break;
+                case 'projects':
+                    window.location.href = '/gallery';
+                    break;
+                default:
+                    showNotification('Coming soon!');
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('user');
+                window.location.href = 'landing.html';
+            }
+        }
+
+        function showNotification(message, isError = false) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${isError ? 'error' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        loadProjects();
+        setInterval(() => {
+            loadProjects();
+        }, 10000);
+    </script>
+</body>
+</html>

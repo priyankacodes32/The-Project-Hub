@@ -1,0 +1,5 @@
+/* Tailwind entry for the client app. Built to client/css/tailwind.css (npm run build:client).
+   Pages still use Bootstrap; link css/tailwind.css into a page when it is converted. */
+@import "tailwindcss" source(none);
+@source "../*.html";
+@source "../js/**/*.js";

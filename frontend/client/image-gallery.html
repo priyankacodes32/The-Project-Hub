@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Gallery - Folder Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .project-modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 550px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+            margin: auto;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close-btn:hover {
+            background: #ff5252;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="url"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="url"]:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 30px;
+            margin-top: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radio-item input[type="radio"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .radio-item label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .conditional-group {
+            display: none;
+            margin-left: 30px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .conditional-group.visible {
+            display: block;
+        }
+
+        .category-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .category-controls select {
+            flex: 1;
+        }
+
+        .btn-add-category {
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-category:hover {
+            background: #5568d3;
+        }
+
+        .new-category-input {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 6px;
+        }
+
+        .new-category-input.visible {
+            display: block;
+        }
+
+        .new-category-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .new-category-controls input {
+            flex: 1;
+        }
+
+        .btn-save-category {
+            padding: 12px 20px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-save-category:hover {
+            background: #45a049;
+        }
+
+        .btn-cancel-category {
+            padding: 12px 20px;
+            background: #999;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel-category:hover {
+            background: #777;
+        }
+
+        .file-upload-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-upload {
+            padding: 12px 20px;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-upload:hover {
+            background: #0b7dda;
+        }
+
+        .upload-preview {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #f5f5f5;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 0;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+
+        .btn-submit:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            background: #999;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+
+        .btn-cancel:hover {
+            background: #777;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .folder-input-group {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 12px;
+            font-size: 11px;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .folders-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-height: 600px;
+            overflow-y: auto;
+            animation: fadeIn 0.5s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .folders-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .folder-item {
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .folder-item:hover {
+            background: #e8e8ff;
+            transform: translateX(5px);
+        }
+
+        .folder-item.active {
+            background: #667eea;
+            color: white;
+            border-left-color: #5568d3;
+        }
+
+        .folder-info {
+            flex: 1;
+        }
+
+        .folder-name {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+
+        .folder-count {
+            font-size: 11px;
+            opacity: 0.7;
+        }
+
+        .folder-item.active .folder-count {
+            opacity: 0.9;
+        }
+
+        .gallery-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.5s ease-out 0.3s both;
+        }
+
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .gallery-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .upload-section {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .no-folder-message {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .no-folder-message p {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .no-folder-message .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: #5568d3;
+            background: #f0f2ff;
+        }
+
+        .upload-area.dragging {
+            background: #e8ebff;
+            border-color: #5568d3;
+        }
+
+        .upload-area p {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .upload-area small {
+            color: #999;
+            display: block;
+            font-size: 11px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto;
+            background: #f5f5f5;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .carousel-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .carousel-image {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+        }
+
+        .carousel-image.active {
+            opacity: 1;
+        }
+
+        .carousel-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .carousel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .carousel-nav:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .carousel-prev {
+            left: 6px;
+        }
+
+        .carousel-next {
+            right: 6px;
+        }
+
+        .carousel-delete {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .carousel-delete:hover {
+            background: #ff5252;
+        }
+
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px;
+            background: #f5f5f5;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .indicator {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ccc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: #667eea;
+            width: 16px;
+            border-radius: 3px;
+        }
+
+        .carousel-info {
+            padding: 10px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .carousel-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .carousel-description {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.3;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 700px;
+            width: 80%;
+            max-height: 85vh;
+            overflow: auto;
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+            background: white;
+        }
+
+        .modal-header h2 {
+            font-size: 14px;
+            margin: 0;
+            color: #333;
+        }
+
+        .modal-close {
+            background: #ff6b6b;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: #ff5252;
+        }
+
+        .modal-body {
+            padding: 15px;
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 50vh;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .gallery-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+
+        .gallery-nav-btn:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .gallery-nav-prev {
+            left: 10px;
+        }
+
+        .gallery-nav-next {
+            right: 10px;
+        }
+
+        .gallery-delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+
+        .gallery-delete-btn:hover {
+            background: #ff5252;
+        }
+
+        .image-info {
+            text-align: left;
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .image-info p {
+            margin-bottom: 5px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #4caf50;
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .notification.error {
+            background: #ff6b6b;
+        }
+
+        .no-images {
+            text-align: center;
+            padding: 50px 20px;
+            color: #999;
+        }
+
+        .no-images p {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .folders-panel {
+                max-height: none;
+            }
+
+            .images-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .folder-input-group {
+                width: 100%;
+            }
+
+            .folder-item {
+                padding: 10px;
+            }
+
+            .folder-name {
+                font-size: 13px;
+            }
+
+            .project-modal-content {
+                max-width: 100%;
+                width: 95%;
+                padding: 20px;
+            }
+
+            .modal-title {
+                font-size: 20px;
+            }
+
+            .radio-group {
+                gap: 15px;
+            }
+
+            .category-controls {
+                flex-direction: column;
+            }
+
+            .category-controls select,
+            .btn-add-category {
+                width: 100%;
+            }
+
+            .new-category-controls {
+                flex-direction: column;
+            }
+
+            .new-category-controls input,
+            .btn-save-category,
+            .btn-cancel-category {
+                width: 100%;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn-submit,
+            .btn-cancel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <h1><i class="fas fa-images"></i> Photo Gallery</h1>
+                    <p class="subtitle">Manage your projects and gallery</p>
+                </div>
+                <button class="btn-primary" onclick="window.location.href='/userhome';" style="padding: 10px 20px; font-size: 14px;">← Back to Dashboard</button>
+            </div>
+            
+            <div class="controls">
+                <button class="btn-primary" onclick="openProjectModal()">+ Add new project</button>
+            </div>
+        </header>
+
+        <div class="modal-overlay" id="projectModal">
+            <div class="project-modal-content">
+                <div class="modal-title">
+                    <span>Add New Project</span>
+                    <button class="modal-close-btn" onclick="closeProjectModal()">&times;</button>
+                </div>
+
+                <form id="projectForm" onsubmit="submitProjectForm(event)">
+                    <div class="form-group">
+                        <label>Project Title *</label>
+                        <input type="text" id="projectTitle" name="projectTitle" required placeholder="Enter project title">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Project Description *</label>
+                        <textarea id="projectDescription" name="projectDescription" required placeholder="Describe your project"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cover Image *</label>
+                        <input type="file" id="coverImage" name="coverImage" accept="image/*" required>
+                        <div class="upload-preview" id="coverImagePreview"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status *</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="statusCompleted" name="status" value="Completed" required>
+                                <label for="statusCompleted">Completed</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="statusProgress" name="status" value="On progress">
+                                <label for="statusProgress">On progress</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>GitHub URL</label>
+                        <input type="url" id="githubUrl" name="githubUrl" placeholder="https://github.com/...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <div class="category-controls">
+                            <select id="categorySelect" name="category" required>
+                                <option value="">Select a category</option>
+                                <option value="web">Web</option>
+                                <option value="ui-ux">UI/UX</option>
+                                <option value="mobile">Mobile</option>
+                                <option value="backend">Backend</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <button type="button" class="btn-add-category" onclick="toggleCategoryInput()">Add new</button>
+                        </div>
+                        <div class="new-category-input" id="newCategoryInput">
+                            <div class="new-category-controls">
+                                <input type="text" id="newCategoryName" placeholder="Enter new category name">
+                                <button type="button" class="btn-save-category" onclick="saveNewCategory()">Save</button>
+                                <button type="button" class="btn-cancel-category" onclick="cancelNewCategory()">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="isGroupProject" name="isGroupProject" onchange="toggleRoleInput()">
+                            <label for="isGroupProject">Is it a Group Project?</label>
+                        </div>
+                        <div class="conditional-group" id="roleGroup">
+                            <div class="form-group" style="margin: 0;">
+                                <label>What was your role? *</label>
+                                <input type="text" id="projectRole" name="projectRole" placeholder="e.g., Frontend Developer, Project Lead">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>What did you learn from this project? *</label>
+                        <textarea id="projectLearnings" name="projectLearnings" required placeholder="Share your key learnings and takeaways"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Upload Project</button>
+                        <button type="button" class="btn-cancel" onclick="closeProjectModal()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="folders-panel">
+                <div class="folders-title"><i class="fas fa-folder"></i> Your Folders</div>
+                <div class="folder-input-group" style="margin-bottom: 15px;">
+                    <input type="text" id="newFolderName" placeholder="New folder name...">
+                    <button class="btn-primary" onclick="createFolder()">Create Folder</button>
+                </div>
+                <div id="foldersList"></div>
+            </div>
+
+            <div class="gallery-panel">
+                <div id="galleryContent">
+                    <div class="no-folder-message">
+                        <div class="icon"><i class="fas fa-folder"></i></div>
+                        <p>Create a new folder to get started</p>
+                        <small>Use the input field above to create your first folder</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="galleryTitle">Photo Viewer</h2>
+                <button class="modal-close" onclick="closeImageModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <button class="gallery-nav-btn gallery-nav-prev" onclick="galleryPrevImage()"><i class="fas fa-chevron-left"></i></button>
+                <img id="modalImage" class="modal-image" src="" alt="Gallery image">
+                <button class="gallery-nav-btn gallery-nav-next" onclick="galleryNextImage()"><i class="fas fa-chevron-right"></i></button>
+                <button class="gallery-delete-btn" onclick="deleteCurrentImage()" title="Delete image"><i class="fas fa-trash"></i></button>
+                <div class="image-info">
+                    <p><strong>Filename:</strong> <span id="modalFileName"></span></p>
+                    <p><strong>Upload Date:</strong> <span id="modalUploadDate"></span></p>
+                    <p><strong>File Size:</strong> <span id="modalFileSize"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/escape-html.js"></script>
+    <script>
+        let currentFolder = null;
+        let currentImageId = null;
+        let folders = [];
+        let categories = ['web', 'ui-ux', 'mobile', 'backend', 'other'];
+        let selectedCoverImage = null;
+        let carouselState = {
+            currentIndex: 0,
+            images: [],
+            totalImages: 0,
+            isDragging: false,
+            dragStartX: 0,
+            dragStartY: 0
+        };
+        let galleryState = {
+            currentIndex: 0,
+            images: []
+        };
+
+        function setupCarousel() {
+            const carouselWrapper = document.querySelector('.carousel-wrapper');
+            if (!carouselWrapper) return;
+
+            carouselWrapper.addEventListener('mousedown', startDrag);
+            document.addEventListener('mousemove', moveDrag);
+            document.addEventListener('mouseup', endDrag);
+
+            carouselWrapper.addEventListener('touchstart', startDrag);
+            document.addEventListener('touchmove', moveDrag);
+            document.addEventListener('touchend', endDrag);
+        }
+
+        function startDrag(e) {
+            carouselState.isDragging = true;
+            carouselState.dragStartX = e.clientX || e.touches?.[0]?.clientX || 0;
+            carouselState.dragStartY = e.clientY || e.touches?.[0]?.clientY || 0;
+            const img = e.target.closest('img');
+            if (img) img.style.cursor = 'grabbing';
+        }
+
+        function moveDrag(e) {
+            if (!carouselState.isDragging) return;
+            const img = document.querySelector('.carousel-image.active img');
+            if (!img) return;
+
+            const currentX = e.clientX || e.touches?.[0]?.clientX || 0;
+            const currentY = e.clientY || e.touches?.[0]?.clientY || 0;
+            const deltaX = currentX - carouselState.dragStartX;
+            const deltaY = currentY - carouselState.dragStartY;
+
+            img.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+        }
+
+        function endDrag(e) {
+            carouselState.isDragging = false;
+            const img = document.querySelector('.carousel-image.active img');
+            if (img) {
+                img.style.transform = 'translate(0, 0)';
+                img.style.cursor = 'pointer';
+            }
+        }
+
+        function carouselNext() {
+            carouselState.currentIndex = (carouselState.currentIndex + 1) % carouselState.totalImages;
+            updateCarousel();
+        }
+
+        function carouselPrev() {
+            carouselState.currentIndex = (carouselState.currentIndex - 1 + carouselState.totalImages) % carouselState.totalImages;
+            updateCarousel();
+        }
+
+        function carouselGoTo(index) {
+            carouselState.currentIndex = index;
+            updateCarousel();
+        }
+
+        function updateCarousel() {
+            const images = document.querySelectorAll('.carousel-image');
+            const indicators = document.querySelectorAll('.indicator');
+
+            images.forEach((img, idx) => {
+                img.classList.toggle('active', idx === carouselState.currentIndex);
+            });
+
+            indicators.forEach((ind, idx) => {
+                ind.classList.toggle('active', idx === carouselState.currentIndex);
+            });
+
+            if (carouselState.images.length > 0) {
+                currentImageId = carouselState.images[carouselState.currentIndex].id;
+            }
+        }
+
+        function deleteCurrentCarouselImage() {
+            if (carouselState.images.length > 0) {
+                const imageId = carouselState.images[carouselState.currentIndex].id;
+                deleteImage(imageId);
+            }
+        }
+
+        function openProjectModal() {
+            document.getElementById('projectModal').classList.add('active');
+            resetProjectForm();
+        }
+
+        function closeProjectModal() {
+            document.getElementById('projectModal').classList.remove('active');
+            resetProjectForm();
+        }
+
+        function resetProjectForm() {
+            document.getElementById('projectForm').reset();
+            document.getElementById('coverImagePreview').innerHTML = '';
+            document.getElementById('roleGroup').classList.remove('visible');
+            document.getElementById('newCategoryInput').classList.remove('visible');
+            selectedCoverImage = null;
+        }
+
+        function toggleRoleInput() {
+            const isChecked = document.getElementById('isGroupProject').checked;
+            const roleGroup = document.getElementById('roleGroup');
+            const roleInput = document.getElementById('projectRole');
+            
+            if (isChecked) {
+                roleGroup.classList.add('visible');
+                roleInput.required = true;
+            } else {
+                roleGroup.classList.remove('visible');
+                roleInput.required = false;
+            }
+        }
+
+        function toggleCategoryInput() {
+            const input = document.getElementById('newCategoryInput');
+            input.classList.toggle('visible');
+        }
+
+        function saveNewCategory() {
+            const categoryName = document.getElementById('newCategoryName').value.trim();
+            
+            if (!categoryName) {
+                showNotification('Please enter a category name', true);
+                return;
+            }
+
+            const categoryValue = categoryName.toLowerCase().replace(/\s+/g, '-');
+            
+            if (categories.includes(categoryValue)) {
+                showNotification('This category already exists', true);
+                return;
+            }
+
+            categories.push(categoryValue);
+            const select = document.getElementById('categorySelect');
+            const option = document.createElement('option');
+            option.value = categoryValue;
+            option.textContent = categoryName;
+            select.appendChild(option);
+            select.value = categoryValue;
+
+            document.getElementById('newCategoryName').value = '';
+            document.getElementById('newCategoryInput').classList.remove('visible');
+            showNotification('Category added successfully!');
+        }
+
+        function cancelNewCategory() {
+            document.getElementById('newCategoryName').value = '';
+            document.getElementById('newCategoryInput').classList.remove('visible');
+        }
+
+        function removeCoverImage() {
+            selectedCoverImage = null;
+            document.getElementById('coverImage').value = '';
+            document.getElementById('coverImagePreview').innerHTML = '';
+        }
+
+        async function submitProjectForm(event) {
+            event.preventDefault();
+
+            const projectTitle = document.getElementById('projectTitle').value.trim();
+            const projectDescription = document.getElementById('projectDescription').value.trim();
+            const statusRadio = document.querySelector('input[name="status"]:checked');
+            const category = document.getElementById('categorySelect').value;
+            const isGroupProject = document.getElementById('isGroupProject').checked;
+            const projectRole = document.getElementById('projectRole').value.trim();
+            const projectLearnings = document.getElementById('projectLearnings').value.trim();
+            const githubUrl = document.getElementById('githubUrl').value.trim();
+
+            if (!projectTitle) {
+                showNotification('Please enter project title', true);
+                return;
+            }
+
+            if (!projectDescription) {
+                showNotification('Please enter project description', true);
+                return;
+            }
+
+            if (!selectedCoverImage) {
+                showNotification('Please select a cover image', true);
+                return;
+            }
+
+            if (!statusRadio) {
+                showNotification('Please select a status', true);
+                return;
+            }
+
+            if (!category) {
+                showNotification('Please select a category', true);
+                return;
+            }
+
+            if (isGroupProject && !projectRole) {
+                showNotification('Please enter your role for group projects', true);
+                return;
+            }
+
+            if (!projectLearnings) {
+                showNotification('Please share what you learned', true);
+                return;
+            }
+
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || !currentUser.username) {
+                showNotification('User not logged in', true);
+                return;
+            }
+
+            const formData = {
+                projectTitle: projectTitle,
+                projectDescription: projectDescription,
+                coverImage: selectedCoverImage,
+                status: statusRadio.value,
+                githubUrl: githubUrl,
+                category: category,
+                isGroupProject: isGroupProject,
+                projectRole: projectRole,
+                projectLearnings: projectLearnings,
+                username: currentUser.username
+            };
+
+            try {
+                const response = await fetch('/api/projects', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Project created successfully!');
+                    closeProjectModal();
+                    await loadFolders();
+                } else {
+                    showNotification(data.message || 'Failed to create project', true);
+                }
+            } catch (error) {
+                console.error('Error creating project:', error);
+                showNotification('Error: ' + error.message, true);
+            }
+        }
+
+        async function createFolder() {
+            const input = document.getElementById('newFolderName');
+            const folderName = input.value.trim();
+
+            if (!folderName) {
+                showNotification('Please enter a folder name', true);
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/folders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ folder_name: folderName })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    input.value = '';
+                    showNotification('Folder created successfully!');
+                    await loadFolders();
+                } else {
+                    showNotification(data.message || 'Failed to create folder', true);
+                }
+            } catch (error) {
+                console.error('Error creating folder:', error);
+                showNotification('Error creating folder', true);
+            }
+        }
+
+        async function loadFolders() {
+            try {
+                const response = await fetch('/api/folders');
+                const data = await response.json();
+                
+                if (data.success) {
+                    folders = data.folders;
+                    renderFolders();
+                }
+            } catch (error) {
+                console.error('Error loading folders:', error);
+                showNotification('Error loading folders', true);
+            }
+        }
+
+        function renderFolders() {
+            const foldersList = document.getElementById('foldersList');
+            
+            if (folders.length === 0) {
+                foldersList.innerHTML = '<p style="color: #999; font-size: 14px;">No projects yet. Create one!</p>';
+                return;
+            }
+
+            foldersList.innerHTML = folders.map(folder => `
+                <div class="folder-item ${currentFolder?.id === folder.id ? 'active' : ''}" onclick="selectFolder(${folder.id})">
+                    <div class="folder-info">
+                        <div class="folder-name">${escapeHtml(folder.folder_name)}</div>
+                        <div class="folder-count">${folder.image_count || 0} image${folder.image_count !== 1 ? 's' : ''}</div>
+                    </div>
+                    <button class="btn-danger" onclick="event.stopPropagation(); deleteFolder(${folder.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        async function selectFolder(folderId) {
+            const folder = folders.find(f => f.id === folderId);
+            if (!folder) return;
+
+            currentFolder = folder;
+            renderFolders();
+            await loadGallery();
+        }
+
+        async function loadGallery() {
+            if (!currentFolder) return;
+
+            try {
+                const response = await fetch(`/api/folders/${currentFolder.id}/images`);
+                const data = await response.json();
+
+                const galleryContent = document.getElementById('galleryContent');
+
+                if (!data.success || !data.images || data.images.length === 0) {
+                    galleryContent.innerHTML = `
+                        <div class="gallery-header">
+                            <div class="gallery-title">📂 ${escapeHtml(currentFolder.folder_name)}</div>
+                        </div>
+                        <div class="upload-section">
+                            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                                <p>📤 Drag & drop images here or click to select</p>
+                                <small>Max 5MB per image • JPG, PNG, GIF, WebP</small>
+                            </div>
+                        </div>
+                        <div class="no-images">
+                            <p>No images in this folder yet</p>
+                            <small>Upload some photos to get started</small>
+                        </div>
+                    `;
+                } else {
+                    const project = currentFolder;
+                    const indicators = data.images.map((_, idx) => `
+                        <div class="indicator ${idx === 0 ? 'active' : ''}" onclick="carouselGoTo(${idx})"></div>
+                    `).join('');
+
+                    const carouselImages = data.images.map((img, idx) => `
+                        <div class="carousel-image ${idx === 0 ? 'active' : ''}" data-index="${idx}">
+                            <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" onclick="openImageModal('${img.dataUrl}', '${escapeForJsAttr(img.name)}', '${img.uploadDate}', ${img.fileSize}, ${img.id}, ${idx})">
+                        </div>
+                    `).join('');
+
+                    galleryContent.innerHTML = `
+                        <div class="gallery-header">
+                            <div class="gallery-title">📂 ${escapeHtml(currentFolder.folder_name)}</div>
+                            <div style="font-size: 14px; color: #999;">${data.images.length} image${data.images.length !== 1 ? 's' : ''}</div>
+                        </div>
+                        <div class="upload-section">
+                            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                                <p>📤 Drag & drop images here or click to select</p>
+                                <small>Max 5MB per image • JPG, PNG, GIF, WebP</small>
+                            </div>
+                        </div>
+                        <div class="carousel-container">
+                            <div class="carousel-wrapper">
+                                <div class="carousel-inner">
+                                    ${carouselImages}
+                                </div>
+                                <button class="carousel-nav carousel-prev" onclick="carouselPrev()"><i class="fas fa-chevron-left"></i></button>
+                                <button class="carousel-nav carousel-next" onclick="carouselNext()"><i class="fas fa-chevron-right"></i></button>
+                                <button class="carousel-delete" onclick="deleteCurrentCarouselImage()" title="Delete image"><i class="fas fa-trash"></i></button>
+                            </div>
+                            <div class="carousel-indicators">
+                                ${indicators}
+                            </div>
+                            <div class="carousel-info">
+                                <div class="carousel-title">${project.folder_name}</div>
+                                <div class="carousel-description">${project.description || 'No description available'}</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    carouselState = {
+                        currentIndex: 0,
+                        images: data.images,
+                        totalImages: data.images.length
+                    };
+                    
+                    galleryState.images = data.images;
+                    
+                    setupCarousel();
+                }
+
+                setupUploadArea();
+                setupFileInput();
+            } catch (error) {
+                console.error('Error loading gallery:', error);
+                showNotification('Error loading gallery', true);
+            }
+        }
+
+        function setupUploadArea() {
+            const uploadArea = document.getElementById('uploadArea');
+            if (!uploadArea) return;
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragging');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragging');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragging');
+                handleFiles(e.dataTransfer.files);
+            });
+        }
+
+        function setupFileInput() {
+            const fileInput = document.getElementById('fileInput');
+            fileInput.value = '';
+            fileInput.onchange = (e) => handleFiles(e.target.files);
+        }
+
+        async function handleFiles(files) {
+            if (!currentFolder) {
+                showNotification('Please select a folder first', true);
+                return;
+            }
+
+            if (files.length === 0) return;
+
+            const formData = new FormData();
+            formData.append('folder_id', currentFolder.id);
+
+            for (let file of files) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showNotification(`${file.name} exceeds 5MB limit`, true);
+                    continue;
+                }
+                formData.append('images', file);
+            }
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Images uploaded successfully!');
+                    await loadFolders();
+                    await loadGallery();
+                } else {
+                    showNotification(data.message, true);
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showNotification('Upload failed', true);
+            }
+        }
+
+        async function deleteFolder(folderId) {
+            if (!confirm('Delete this folder and all its images? This cannot be undone.')) return;
+
+            try {
+                const response = await fetch(`/api/folders/${folderId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Folder deleted successfully!');
+                    if (currentFolder?.id === folderId) {
+                        currentFolder = null;
+                        document.getElementById('galleryContent').innerHTML = `
+                            <div class="no-folder-message">
+                                <div class="icon"><i class="fas fa-folder"></i></div>
+                                <p>Create a new folder to get started</p>
+                                <small>Use the input field above to create your first folder</small>
+                            </div>
+                        `;
+                    }
+                    await loadFolders();
+                } else {
+                    showNotification(data.message, true);
+                }
+            } catch (error) {
+                console.error('Delete folder error:', error);
+                showNotification('Error deleting folder', true);
+            }
+        }
+
+        async function deleteImage(imageId) {
+            if (!confirm('Delete this image? This cannot be undone.')) return;
+
+            try {
+                const response = await fetch('/api/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: imageId })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Image deleted successfully!');
+                    
+                    galleryState.images = galleryState.images.filter(img => img.id !== imageId);
+                    carouselState.images = carouselState.images.filter(img => img.id !== imageId);
+                    carouselState.totalImages = carouselState.images.length;
+                    
+                    if (galleryState.images.length === 0) {
+                        closeImageModal();
+                        await loadFolders();
+                        await loadGallery();
+                    } else {
+                        if (galleryState.currentIndex >= galleryState.images.length) {
+                            galleryState.currentIndex = galleryState.images.length - 1;
+                        }
+                        if (carouselState.currentIndex >= carouselState.images.length) {
+                            carouselState.currentIndex = carouselState.images.length - 1;
+                        }
+                        
+                        const modal = document.getElementById('imageModal');
+                        if (modal && modal.classList.contains('active')) {
+                            displayGalleryImage();
+                        } else {
+                            updateCarousel();
+                        }
+                    }
+                } else {
+                    showNotification(data.message, true);
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                showNotification('Error deleting image', true);
+            }
+        }
+
+        function openImageModal(dataUrl, name, date, size, imageId, index) {
+            currentImageId = imageId;
+            
+            if (typeof index !== 'undefined') {
+                galleryState.currentIndex = index;
+            }
+            
+            displayGalleryImage();
+        }
+
+        function displayGalleryImage() {
+            const img = galleryState.images[galleryState.currentIndex];
+            if (!img) return;
+
+            currentImageId = img.id;
+            document.getElementById('modalImage').src = img.dataUrl;
+            document.getElementById('modalFileName').textContent = img.name;
+            document.getElementById('modalUploadDate').textContent = new Date(img.uploadDate).toLocaleString();
+            document.getElementById('modalFileSize').textContent = (img.fileSize / 1024).toFixed(2) + ' KB';
+            document.getElementById('galleryTitle').textContent = `${galleryState.currentIndex + 1} / ${galleryState.images.length}`;
+            document.getElementById('imageModal').classList.add('active');
+        }
+
+        function galleryNextImage() {
+            if (galleryState.images.length === 0) return;
+            galleryState.currentIndex = (galleryState.currentIndex + 1) % galleryState.images.length;
+            displayGalleryImage();
+        }
+
+        function galleryPrevImage() {
+            if (galleryState.images.length === 0) return;
+            galleryState.currentIndex = (galleryState.currentIndex - 1 + galleryState.images.length) % galleryState.images.length;
+            displayGalleryImage();
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('active');
+            currentImageId = null;
+        }
+
+        function deleteCurrentImage() {
+            if (currentImageId) {
+                deleteImage(currentImageId);
+            }
+        }
+
+        function downloadImage() {
+            const img = document.getElementById('modalImage');
+            const link = document.createElement('a');
+            link.href = img.src;
+            link.download = document.getElementById('modalFileName').textContent;
+            link.click();
+        }
+
+        function showNotification(message, isError = false) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${isError ? 'error' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeImageModal();
+                closeProjectModal();
+            }
+            
+            const modal = document.getElementById('imageModal');
+            if (modal && modal.classList.contains('active')) {
+                if (e.key === 'ArrowRight') {
+                    galleryNextImage();
+                } else if (e.key === 'ArrowLeft') {
+                    galleryPrevImage();
+                }
+            }
+        });
+
+        document.getElementById('projectModal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'projectModal') {
+                closeProjectModal();
+            }
+        });
+
+        document.getElementById('imageModal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'imageModal') {
+                closeImageModal();
+            }
+        });
+
+        document.getElementById('coverImage')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxWidth = 800;
+                        const maxHeight = 600;
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        if (width > height) {
+                            if (width > maxWidth) {
+                                height = Math.round((height * maxWidth) / width);
+                                width = maxWidth;
+                            }
+                        } else {
+                            if (height > maxHeight) {
+                                width = Math.round((width * maxHeight) / height);
+                                height = maxHeight;
+                            }
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        selectedCoverImage = canvas.toDataURL('image/jpeg', 0.75);
+                        const preview = document.getElementById('coverImagePreview');
+                        preview.innerHTML = `
+                            <div class="preview-item">
+                                <img src="${selectedCoverImage}" alt="Cover preview">
+                                <button type="button" class="preview-remove" onclick="removeCoverImage()">&times;</button>
+                            </div>
+                        `;
+                    };
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        loadFolders();
+    </script>
+
+    <input type="file" id="fileInput" multiple accept="image/*">
+</body>
+</html>

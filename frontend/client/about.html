@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Project Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #6B9BD1 0%, #5A8DC4 100%);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 200px;
+            padding: 30px 0;
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-title {
+            padding: 0 20px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+            padding-left: 16px;
+            color: white;
+        }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            color: #6B9BD1;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: calc(100% - 40px);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-content {
+            margin-left: 200px;
+            padding: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 40px;
+        }
+
+        .about-container {
+            max-width: 100%;
+        }
+
+        .about-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px 60px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .about-card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .about-card p {
+            color: #666;
+            line-height: 1.8;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #6B9BD1;
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .feature-text h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .feature-text p {
+            font-size: 13px;
+            color: #666;
+            margin: 0;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tech-badge {
+            background: linear-gradient(135deg, #6B9BD1 0%, #5A8DC4 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .contact-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-top: 3px solid #6B9BD1;
+        }
+
+        .contact-item strong {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .contact-item p {
+            color: #6B9BD1;
+            font-size: 13px;
+            margin: 0;
+            word-break: break-word;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: #6B9BD1;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .cta-button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .page-header h1 {
+                font-size: 24px;
+            }
+
+            .feature-list {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-info {
+                grid-template-columns: 1fr;
+            }
+
+            .tech-stack {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Project Hub</div>
+        <a href="/userhome" class="nav-item">
+            <i class="fas fa-home"></i> Home
+        </a>
+        <a href="/projects" class="nav-item">
+            <i class="fas fa-folder"></i> Projects
+        </a>
+        <a href="/achievements" class="nav-item">
+            <i class="fas fa-trophy"></i> Achievements
+        </a>
+        <a href="/notifications" class="nav-item">
+            <i class="fas fa-bell"></i> Notifications
+        </a>
+        <a href="/profile" class="nav-item">
+            <i class="fas fa-user"></i> Profile
+        </a>
+        <a href="/about" class="nav-item active">
+            <i class="fas fa-circle-info"></i> About
+        </a>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>About Project Hub</h1>
+        </div>
+
+        <div class="about-container">
+            <div class="about-card">
+                <h2><i class="fas fa-mobile-alt"></i> What is Project Hub?</h2>
+                <p>
+                    Project Hub is a comprehensive portfolio and project management platform designed to help professionals showcase their work, track achievements, and manage their career growth. Whether you're a designer, developer, or creative professional, Project Hub provides all the tools you need to present your best work to the world.
+                </p>
+                <p>
+                    Our mission is to empower professionals by providing a seamless way to document, organize, and share their projects and accomplishments.
+                </p>
+            </div>
+
+            <div class="about-card">
+                <h2><i class="fas fa-star"></i> Key Features</h2>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-folder"></i></div>
+                        <div class="feature-text">
+                            <h4>Project Management</h4>
+                            <p>Organize and showcase all your projects with detailed descriptions and images.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-trophy"></i></div>
+                        <div class="feature-text">
+                            <h4>Achievement Tracking</h4>
+                            <p>Document your accomplishments, awards, and milestones in one place.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-user"></i></div>
+                        <div class="feature-text">
+                            <h4>Profile Management</h4>
+                            <p>Create a professional profile with all your details and social links.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                        <div class="feature-text">
+                            <h4>Statistics & Analytics</h4>
+                            <p>Track your progress with comprehensive statistics and insights.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-palette"></i></div>
+                        <div class="feature-text">
+                            <h4>Professional Design</h4>
+                            <p>Modern, responsive design that looks great on all devices.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-lock"></i></div>
+                        <div class="feature-text">
+                            <h4>Secure & Private</h4>
+                            <p>Your data is secure with enterprise-level security measures.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-card">
+                <h2><i class="fas fa-tools"></i> Built With</h2>
+                <div class="tech-stack">
+                    <div class="tech-badge">HTML5</div>
+                    <div class="tech-badge">CSS3</div>
+                    <div class="tech-badge">JavaScript</div>
+                    <div class="tech-badge">Node.js</div>
+                    <div class="tech-badge">Express.js</div>
+                    <div class="tech-badge">MySQL</div>
+                    <div class="tech-badge">Bootstrap</div>
+                    <div class="tech-badge">REST API</div>
+                </div>
+            </div>
+
+            <div class="about-card">
+                <h2><i class="fas fa-phone"></i> Get in Touch</h2>
+                <p>We'd love to hear from you! Whether you have questions, feedback, or suggestions, feel free to reach out to us through any of the following channels:</p>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <strong><i class="fas fa-envelope"></i> Email</strong>
+                        <p>contact@projecthub.com</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong><i class="fab fa-discord"></i> Discord</strong>
+                        <p>Join our community server</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong><i class="fab fa-twitter"></i> Twitter</strong>
+                        <p>@projecthubteam</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong><i class="fab fa-linkedin"></i> LinkedIn</strong>
+                        <p>ProjectHub Official</p>
+                    </div>
+                </div>
+                <button class="cta-button" onclick="sendFeedback()"><i class="fas fa-envelope"></i> Send us Feedback</button>
+            </div>
+
+            <div class="about-card">
+                <h2><i class="fas fa-file"></i> Version & Updates</h2>
+                <p>
+                    <strong>Current Version:</strong> 1.0.0
+                </p>
+                <p>
+                    Project Hub is actively maintained and regularly updated with new features and improvements. Check back often for the latest updates!
+                </p>
+                <p>
+                    <strong>Last Updated:</strong> December 2024
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            }
+        }
+
+        function sendFeedback() {
+            const email = 'contact@projecthub.com';
+            const subject = 'Feedback for Project Hub';
+            const body = 'I have some feedback about Project Hub...';
+            
+            window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+    </script>
+</body>
+</html>
