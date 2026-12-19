@@ -1,0 +1,28 @@
+node_modules/
+npm-debug.log*
+
+# Environment (never commit)
+.env
+.env.local
+.env.*.local
+
+# Build output
+frontend/client/css/tailwind.css
+frontend/admin/css/tailwind.css
+dist/
+build/
+
+# Runtime / user data
+server/temp/
+server/uploads/
+*.log
+*.tmp
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local credentials list
+CREDENTIALS.local.md

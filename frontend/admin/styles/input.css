@@ -1,0 +1,4 @@
+/* Tailwind entry for the admin app. Built to admin/css/tailwind.css (npm run build:admin).
+   The dashboard still uses Bootstrap; link css/tailwind.css when it is converted. */
+@import "tailwindcss" source(none);
+@source "../*.html";

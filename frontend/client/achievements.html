@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Achievements - Project Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #6B9BD1 0%, #5A8DC4 100%);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 200px;
+            padding: 30px 0;
+            color: white;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-title {
+            padding: 0 20px 30px;
+            font-size: 18px;
+            font-weight: 700;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+            padding-left: 16px;
+            color: white;
+        }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            color: #6B9BD1;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: calc(100% - 40px);
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-content {
+            margin-left: 200px;
+            padding: 40px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #6B9BD1;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #6B9BD1;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card h4 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #6B9BD1;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            color: #999;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .add-btn {
+            background: #6B9BD1;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            background: #5A8DC4;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .achievement-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid #6B9BD1;
+            height: 340px;
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 110px;
+            background: linear-gradient(135deg, #6B9BD1 0%, #5A8DC4 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            color: white;
+            object-fit: cover;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-description {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+            flex: 1;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .card-date {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .btn-view,
+        .btn-edit {
+            flex: 1;
+            padding: 8px 12px;
+            background: #6B9BD1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .btn-view:hover,
+        .btn-edit:hover {
+            background: #5A8DC4;
+        }
+
+        .btn-delete {
+            padding: 8px 12px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 60px 40px;
+            color: #999;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .empty-message p {
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+            margin: auto;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close-btn:hover {
+            background: #c82333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="date"],
+        .form-group input[type="file"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group input[type="date"]:focus,
+        .form-group input[type="file"]:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #6B9BD1;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .image-preview {
+            margin-top: 10px;
+            max-width: 100%;
+            border-radius: 6px;
+            max-height: 200px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: #6B9BD1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #5A8DC4;
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .view-modal-image {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .detail-full {
+            grid-column: 1 / -1;
+        }
+
+        .description-full-width {
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
+        .description-full-width .detail-item {
+            width: 100%;
+        }
+
+        .modal-action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-download,
+        .btn-edit-modal {
+            flex: 1;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover,
+        .btn-edit-modal:hover {
+            background: #5568d3;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #4caf50;
+            color: white;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .notification.error {
+            background: #ff6b6b;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .page-header h1 {
+                font-size: 24px;
+            }
+
+            .add-btn {
+                width: 100%;
+            }
+
+            .achievements-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-title">Project Hub</div>
+        <a href="/userhome" class="nav-item">
+            <i class="fas fa-home"></i> Home
+        </a>
+        <a href="/projects" class="nav-item">
+            <i class="fas fa-folder"></i> Projects
+        </a>
+        <a href="/achievements" class="nav-item active">
+            <i class="fas fa-trophy"></i> Achievements
+        </a>
+        <a href="/notifications" class="nav-item">
+            <i class="fas fa-bell"></i> Notifications
+        </a>
+        <a href="/profile" class="nav-item">
+            <i class="fas fa-user"></i> Profile
+        </a>
+        <a href="/about" class="nav-item">
+            <i class="fas fa-circle-info"></i> About
+        </a>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Achievements</h1>
+            <button class="add-btn" onclick="openModal()">+ Add Achievements</button>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <h4 id="totalProjects">0</h4>
+                <p>Total Projects</p>
+            </div>
+            <div class="stat-card">
+                <h4 id="completedProjects">0</h4>
+                <p>Completed</p>
+            </div>
+            <div class="stat-card">
+                <h4 id="onProgressProjects">0</h4>
+                <p>On Progress</p>
+            </div>
+            <div class="stat-card">
+                <h4 id="totalAchievements">0</h4>
+                <p>Achievements</p>
+            </div>
+        </div>
+
+        <div id="achievementsContainer">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Loading achievements...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="achievementModal">
+        <div class="modal-content">
+            <div class="modal-title">
+                <span id="modalTitle">Add New Achievement</span>
+                <button class="modal-close-btn" onclick="closeModal()">✕</button>
+            </div>
+
+            <form id="achievementForm" onsubmit="submitForm(event)">
+                <div class="form-group">
+                    <label>Achievement Image *</label>
+                    <input type="file" id="image" accept="image/*" onchange="previewImage(event)">
+                    <img id="imagePreview" class="image-preview" style="display: none;">
+                </div>
+
+                <div class="form-group">
+                    <label>Achievement Title *</label>
+                    <input type="text" id="title" placeholder="Enter achievement title" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea id="description" placeholder="Describe your achievement" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Date Achieved *</label>
+                    <input type="date" id="dateAchieved" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="category">
+                        <option value="">Select a category</option>
+                        <option value="Award">Award</option>
+                        <option value="Certification">Certification</option>
+                        <option value="Publication">Publication</option>
+                        <option value="Speaking">Speaking</option>
+                        <option value="Competition">Competition</option>
+                        <option value="Milestone">Milestone</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">Save Achievement</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal-content">
+            <div class="modal-title">
+                <span>Achievement Details</span>
+                <button class="modal-close-btn" onclick="closeViewModal()">✕</button>
+            </div>
+
+            <div id="viewModalContent"></div>
+        </div>
+    </div>
+
+    <script src="/js/escape-html.js"></script>
+    <script>
+        let allAchievements = [];
+        let allProjects = [];
+        let selectedAchievementId = null;
+        let selectedImageFile = null;
+
+        async function loadProjects() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.username) {
+                    return;
+                }
+                
+                const response = await fetch(`/api/projects?username=${encodeURIComponent(currentUser.username)}`);
+                const data = await response.json();
+
+                if (data.success && data.projects) {
+                    allProjects = data.projects;
+                    updateStats();
+                }
+            } catch (error) {
+                console.error('Error loading projects:', error);
+            }
+        }
+
+        async function loadAchievements() {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.username) {
+                    showNotification('User not logged in', true);
+                    return;
+                }
+                
+                const response = await fetch(`/api/achievements?username=${encodeURIComponent(currentUser.username)}`);
+                const data = await response.json();
+
+                if (data.success && data.achievements) {
+                    allAchievements = data.achievements;
+                    displayAchievements(allAchievements);
+                    updateStats();
+                } else {
+                    showEmptyMessage();
+                }
+            } catch (error) {
+                console.error('Error loading achievements:', error);
+                showNotification('Error loading achievements', true);
+            }
+        }
+
+        function updateStats() {
+            const totalProjects = allProjects.length;
+            const completedProjects = allProjects.filter(p => p.status === 'Completed').length;
+            const onProgressProjects = allProjects.filter(p => p.status === 'On progress').length;
+            const totalAchievements = allAchievements.length;
+
+            document.getElementById('totalProjects').textContent = totalProjects;
+            document.getElementById('completedProjects').textContent = completedProjects;
+            document.getElementById('onProgressProjects').textContent = onProgressProjects;
+            document.getElementById('totalAchievements').textContent = totalAchievements;
+        }
+
+        function displayAchievements(achievements) {
+            const container = document.getElementById('achievementsContainer');
+
+            if (!achievements || achievements.length === 0) {
+                showEmptyMessage();
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="achievements-grid">
+                    ${achievements.map(achievement => `
+                        <div class="achievement-card">
+                            <div class="card-image">
+                                ${achievement.image_path ? `<img src="${achievement.image_path}" alt="${escapeHtml(achievement.title)}">` : '<span style="font-size: 64px;"><i class="fas fa-trophy"></i></span>'}
+                            </div>
+                            <div class="card-body">
+                                <h3 class="card-title">${escapeHtml(achievement.title)}</h3>
+                                <p class="card-description">${escapeHtml(achievement.description)}</p>
+                                <div class="card-date">${new Date(achievement.date_achieved).toLocaleDateString()}</div>
+                                ${achievement.category ? `<div style="font-size: 12px; color: #667eea; margin-bottom: 10px; font-weight: 600;">${escapeHtml(achievement.category)}</div>` : ''}
+                                <div class="card-footer">
+                                    <button class="btn-view" onclick="viewAchievement(${achievement.id})">View</button>
+                                    <button class="btn-delete" onclick="deleteAchievement(${achievement.id})">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function showEmptyMessage() {
+            const container = document.getElementById('achievementsContainer');
+            container.innerHTML = `
+                <div class="empty-message">
+                    <p>🏆 No achievements yet</p>
+                    <p style="font-size: 14px; color: #999; margin-bottom: 20px;">Document your accomplishments!</p>
+                    <button class="add-btn" onclick="openModal()">Add Achievement</button>
+                </div>
+            `;
+        }
+
+        function openModal() {
+            selectedAchievementId = null;
+            selectedImageFile = null;
+            document.getElementById('modalTitle').textContent = 'Add New Achievement';
+            resetForm();
+            document.getElementById('achievementModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('achievementModal').classList.remove('active');
+            resetForm();
+        }
+
+        function closeViewModal() {
+            document.getElementById('viewModal').classList.remove('active');
+        }
+
+        function resetForm() {
+            document.getElementById('achievementForm').reset();
+            document.getElementById('imagePreview').style.display = 'none';
+            selectedImageFile = null;
+            selectedAchievementId = null;
+        }
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedImageFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function submitForm(event) {
+            event.preventDefault();
+
+            const isEditMode = selectedAchievementId !== null;
+
+            if (!isEditMode && !selectedImageFile) {
+                showNotification('Please select an image', true);
+                return;
+            }
+
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || !currentUser.username) {
+                showNotification('User not logged in', true);
+                return;
+            }
+
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const dateAchieved = document.getElementById('dateAchieved').value;
+            const category = document.getElementById('category').value;
+
+            const formData = new FormData();
+            formData.append('title', title);
+            formData.append('description', description);
+            formData.append('date_achieved', dateAchieved);
+            if (category) {
+                formData.append('category', category);
+            }
+            formData.append('username', currentUser.username);
+            if (selectedImageFile) {
+                formData.append('image', selectedImageFile, selectedImageFile.name);
+            }
+
+            try {
+                const url = isEditMode ? `/api/achievements/${selectedAchievementId}` : '/api/achievements';
+                const method = isEditMode ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification(isEditMode ? 'Achievement updated successfully!' : 'Achievement saved successfully!');
+                    closeModal();
+                    loadAchievements();
+                } else {
+                    showNotification(data.message || 'Failed to save achievement', true);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error saving achievement', true);
+            }
+        }
+
+        function viewAchievement(achievementId) {
+            const achievement = allAchievements.find(a => a.id === achievementId);
+            if (achievement) {
+                const content = `
+                    ${achievement.image_path ? `<img src="${achievement.image_path}" alt="${escapeHtml(achievement.title)}" class="view-modal-image">` : ''}
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <div class="detail-label">Activity Type</div>
+                            <div class="detail-value">${escapeHtml(achievement.category) || 'N/A'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Title</div>
+                            <div class="detail-value">${escapeHtml(achievement.title)}</div>
+                        </div>
+                    </div>
+                    <div class="detail-row description-full-width">
+                        <div class="detail-item">
+                            <div class="detail-label">Description</div>
+                            <div class="detail-value">${escapeHtml(achievement.description)}</div>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <div class="detail-label">Date Achieved</div>
+                            <div class="detail-value">${new Date(achievement.date_achieved).toLocaleDateString()}</div>
+                        </div>
+                    </div>
+                    <div class="modal-action-buttons">
+                        <button class="btn-download" onclick="editAchievementFromView(${achievement.id})">Edit</button>
+                        <button class="btn-edit-modal" onclick="closeViewModal()">Close</button>
+                    </div>
+                `;
+                document.getElementById('viewModalContent').innerHTML = content;
+                document.getElementById('viewModal').classList.add('active');
+            }
+        }
+
+        function editAchievementFromView(achievementId) {
+            closeViewModal();
+            const achievement = allAchievements.find(a => a.id === achievementId);
+            if (achievement) {
+                selectedAchievementId = achievementId;
+                document.getElementById('modalTitle').textContent = 'Edit Achievement';
+                document.getElementById('title').value = achievement.title;
+                document.getElementById('description').value = achievement.description;
+                document.getElementById('dateAchieved').value = achievement.date_achieved ? achievement.date_achieved.slice(0, 10) : '';
+                document.getElementById('category').value = achievement.category || '';
+
+                document.getElementById('achievementModal').classList.add('active');
+            }
+        }
+
+        async function deleteAchievement(achievementId) {
+            if (!confirm('Are you sure you want to delete this achievement?')) return;
+
+            try {
+                const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                if (!currentUser || !currentUser.username) {
+                    showNotification('User not logged in', true);
+                    return;
+                }
+
+                const response = await fetch(`/api/achievements/${achievementId}?username=${encodeURIComponent(currentUser.username)}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Achievement deleted successfully!');
+                    loadAchievements();
+                } else {
+                    showNotification(data.message || 'Failed to delete achievement', true);
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                showNotification('Error deleting achievement', true);
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('user');
+                window.location.href = '/';
+            }
+        }
+
+        function showNotification(message, isError = false) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${isError ? 'error' : ''}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('achievementModal');
+            const viewModal = document.getElementById('viewModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+            if (event.target === viewModal) {
+                closeViewModal();
+            }
+        });
+
+        loadProjects();
+        loadAchievements().then(() => {
+            const viewId = new URLSearchParams(window.location.search).get('view');
+            if (viewId) {
+                viewAchievement(parseInt(viewId, 10));
+            }
+        });
+    </script>
+</body>
+</html>
